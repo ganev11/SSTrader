@@ -62,7 +62,9 @@ shape:
     "estimated": false,
     "home_known": true,
     "away_known": true,
-    "fitted_at": "2026-08-23T19:44:05+00:00"
+    "fitted_at": "2026-08-23T19:44:05+00:00",
+    "level_factor": 1.031,
+    "spread_factor": 0.962
   }
 }
 ```
@@ -122,6 +124,8 @@ much was assumed. It is worth reading before you price off the value.
 | `estimated` | `true` when at least one side was **not** known, so its figure falls back to the competition average |
 | `fitted_at` | When the model behind this number was last refreshed |
 | `referee_known` | **Yellow cards only.** Whether the match official was known at the time of the request |
+| `level_factor` | **Goals and corners only.** Multiplier for the competition's recent scoring level; the same on both sides of a fixture |
+| `spread_factor` | **Goals and corners only.** Multiplier that brings an unusually high- or low-scoring expectation back toward the competition's typical match; differs between the two sides |
 
 ### `home_known` / `away_known` / `estimated`
 
@@ -158,6 +162,46 @@ Two things follow:
 The timestamp of the model refresh behind this value. It applies to the whole competition, not
 to this fixture — two fixtures in the same competition share it. Use it to tell whether a cached
 value is stale after a refresh; it says nothing on its own about the quality of the number.
+
+### `level_factor` and `spread_factor`
+
+Two optional adjustments, published beside the value rather than applied to it. **`value` is
+never changed by them**, so nothing you already read has moved. To use them, multiply:
+
+```
+adjusted = value × spread_factor × level_factor
+```
+
+A factor that is absent counts as `1` (no adjustment). They appear on `FT_EXPECTED_GOALS_V2` and
+`FT_EXPECTED_CORNERS_V2` only; other metrics never carry them.
+
+**`level_factor` - the competition's recent level.** Scoring levels drift: within a season, and
+from one season to the next. The model's own level follows such a change slowly, so for a while
+a whole competition can run a few percent above or below it. `level_factor` measures that gap
+from the competition's recent results: `1.03` means the competition has lately produced about 3%
+more than the model expected. It is the same on both rows of a fixture, and friendly
+competitions always carry `1`.
+
+**`spread_factor` - extreme matches pulled in.** Across many fixtures, the model's most
+high-scoring expectations come in somewhat lower than it says, and its most low-scoring ones
+somewhat higher. `spread_factor` corrects that per side: it brings the match's overall scoring
+level toward the competition's typical match and leaves the balance between the two sides
+almost untouched. A strong favourite stays a strong favourite. Because it is per side, the
+home and away rows usually carry different values.
+
+What to know before using them:
+
+- **The adjusted values are better calibrated in our tests**: closer to the results on average,
+  and the match totals they add up to are less extreme. For corners the spread adjustment
+  matters most.
+- **They change daily, and the value does not.** Both are refreshed every day from recent
+  results, so a fixture's factors can move while its `value` stays the same. Re-read them rather
+  than caching them for long.
+- **They are not applied anywhere else.** `FT_TOTAL_*_V2` and the expected-value metrics built
+  on V2 are calculated from the published values and their own calibration, as before. Do not
+  multiply those by these factors.
+- **Absent means not available, not "no change measured".** A competition without recent results
+  or outside the model's coverage simply carries no factor; use the value as it is.
 
 ---
 
@@ -289,3 +333,5 @@ Before you ship against these:
 - [ ] Yellow and red are combined with the weights your market actually settles on.
 - [ ] Red card values are read at 3 decimals, and a small value is not treated as missing.
 - [ ] Match totals are computed as home + away, not read from a single row.
+- [ ] If you use `meta.level_factor` / `meta.spread_factor`, a missing one counts as `1`, and
+      they are applied to the goals and corners rows only, never to `FT_TOTAL_*_V2` or EV rows.
