@@ -1344,6 +1344,26 @@ paths:
           schema:
             type: string
             example: 184798,37385
+        - name: start_date
+          in: query
+          description: >
+            Only insights on matches kicking off at or after this time (the
+            fixture's `date_time`), ISO 8601. Can be used without `end_date`. An
+            invalid date returns 400.
+          schema:
+            type: string
+            format: date-time
+            example: '2026-12-05T00:00:00Z'
+        - name: end_date
+          in: query
+          description: >
+            Only insights on matches kicking off at or before this time (the
+            fixture's `date_time`), ISO 8601. Can be used without `start_date`;
+            a `start_date` after `end_date` returns 400.
+          schema:
+            type: string
+            format: date-time
+            example: '2026-12-06T23:59:59Z'
         - name: page
           in: query
           description: Page number.
