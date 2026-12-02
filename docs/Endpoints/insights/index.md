@@ -42,6 +42,8 @@ The Insights endpoint provides a list of match fixtures, where each fixture cont
 | `value_from`          | number  |           | Minimum decimal odd value.                                                                              |
 | `value_to`            | number  |           | Maximum decimal odd value.                                                                              |
 | `player_id`           | string  |           | Comma-separated player IDs (max 50). Only insights whose bet is on one of these players. See below.    |
+| `start_date`          | string  |           | ISO 8601. Only matches kicking off at or after this time. See below.                                    |
+| `end_date`            | string  |           | ISO 8601. Only matches kicking off at or before this time. See below.                                   |
 | `include`             | string  |           | `integration` attaches your platform's own event payload to each fixture (see the Integration guide).   |
 | `filter[integration]` | string  |           | Filter by your platform's own ids: events, leagues, countries, teams (see the Integration guide).       |
 | `light`               | integer | 0         | Use 1 to skip fixture statistics and metrics, for fast list views that only need the insights and bets. |
@@ -76,6 +78,17 @@ GET /football/insights?player_id=184798,37385&is_live=0
 Keeps insights on player markets (goalscorer, shots, cards...) whose bet is on one of the listed players — the `player_id` returned in the insight's `bet`. Insights on other markets have no player and never match. Player IDs come from [`GET /search?types=player`](/docs/entity-search); this endpoint does not search by name. A value that is not a list of positive integer IDs, or more than 50 IDs, returns `400`.
 
 A model can publish one insight per player on the same market of a fixture (for example two anytime goalscorers). Each is returned as its own insight.
+
+## Match Date Filter (`start_date`, `end_date`)
+
+```
+GET /football/insights?start_date=2026-12-05T00:00:00Z&end_date=2026-12-06T23:59:59Z
+GET /football/insights?end_date=2026-12-02T18:00:00Z
+```
+
+Filters on the match kick-off time (the fixture's `date_time`), not on when the insight was published. Both ends are inclusive, and each can be used alone. Send UTC times (`Z`) or a time with an offset (`+02:00`); the API does not know your users' time zone, so work out "today" or "this weekend" on your side and send the boundaries. An invalid date, or a `start_date` after `end_date`, returns `400`.
+
+The default statuses still apply, so a range that starts in the past also returns matches already in play. Add `is_live=0` for matches that have not started yet, for example the next 4 hours: `is_live=0&end_date=<now + 4 h>`.
 
 ## Fixture Metrics
 
@@ -117,7 +130,7 @@ Every response is paged and carries a `pagination` object. To get more than `per
 - Pages count **insights**, newest first, not fixtures. Insights are grouped by fixture in the response, so the number of fixtures per page varies and one fixture can span two pages.
 - `has_more` is exact: keep requesting `page + 1` while it is `true`.
 - `total` and `total_pages` count only the insights your filters let through.
-- Insights are published, suspended and expire continuously, so `total` can change from one page to the next and an insight can move across a page boundary. Narrow with `fixture_id`, `league_id` or `model_id` when you need a complete, consistent view.
+- Insights are published, suspended and expire continuously, so `total` can change from one page to the next and an insight can move across a page boundary. Narrow with `start_date`/`end_date`, `fixture_id`, `league_id` or `model_id` when you need a complete, consistent view.
 - Every page is full except the last.
 - `limit` is no longer supported. It is ignored, not refused — use `per_page` and `page` instead.
 
