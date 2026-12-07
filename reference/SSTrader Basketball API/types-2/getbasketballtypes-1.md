@@ -1,6 +1,6 @@
 ---
 api:
   file: ss-trader-api.yaml
-  operationId: searchPlayers
+  operationId: getBasketballTypes
 hidden: false
 ---

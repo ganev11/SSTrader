@@ -1,6 +1,6 @@
 ---
 api:
   file: ss-trader-api.yaml
-  operationId: getInsightsArchive
+  operationId: getBasketballFixtures
 hidden: false
 ---
