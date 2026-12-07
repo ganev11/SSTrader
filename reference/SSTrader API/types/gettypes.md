@@ -1,6 +1,6 @@
 ---
 api:
   file: ss-trader-api.yaml
-  operationId: getBasketballRegions
+  operationId: getTypes
 hidden: false
 ---
