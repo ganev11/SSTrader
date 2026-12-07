@@ -513,10 +513,11 @@ paths:
         Basketball's own types (periods such as `Q1`..`Q4`, `OT1`.., and score
         types). Basketball
 
-        type IDs are not football type IDs. `developer_type` is not filled in
-        yet, so a
+        type IDs are not football type IDs. `developer_type` groups the types,
+        e.g. `period`,
 
-        `developer_types` filter currently matches nothing.
+        `score`, `statistic`, `team_fouls`, `live_projection`, `market_line`,
+        `expected`, `calibrated`.
       operationId: getBasketballTypes
       security:
         - BearerAuth: []
@@ -691,9 +692,10 @@ components:
       description: >
         Narrows the `statistics` include (requires `include=statistics`).
         `types:ID,...` returns only those basketball type ids (see `GET
-        /basketball/types`); `developer_types:name,...` filters by type group.
-        Several keys are separated by `;`. A filter that matches no type returns
-        an empty `statistics` array.
+        /basketball/types`); `developer_types:name,...` filters by type group
+        (`statistic`, `team_fouls`, `live_projection`, `pressure`); the two keys
+        add up. Several keys are separated by `;`. A filter that matches no type
+        returns an empty `statistics` array.
       schema:
         type: string
       example: types:32,33
@@ -1316,9 +1318,8 @@ components:
         developer_type:
           type: string
           nullable: true
-          description: >-
-            The category or domain this type belongs to. Not filled in yet for
-            basketball.
+          example: statistic
+          description: The category or domain this type belongs to.
     Statistic:
       type: object
       description: >-
