@@ -5131,6 +5131,15 @@ components:
           description: >-
             Null for PARTICIPANT_COLORS and FORMATION. 1 or 0 for
             LINEUP_CONFIRMED, the same fact as meta.confirmed.
+        updated_at:
+          type: integer
+          format: int64
+          example: 1765544100
+          description: >
+            Unix seconds when this entry last changed in our data. For
+            LINEUP_CONFIRMED with value 1 it is when we recorded the
+            confirmation, usually within a few minutes of it. An entry first
+            seen already confirmed carries the time we first stored it.
         meta:
           type: object
           nullable: true
