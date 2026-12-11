@@ -6,6 +6,11 @@ hidden: false
 metadata:
   robots: index
 ---
+---
+title: Metadata
+description: Fixture-level metadata such as team kit and participant colors.
+---
+
 # Metadata
 
 `include=metadata`
@@ -17,6 +22,8 @@ The `metadata` include attaches an array of fixture-level metadata entries to ea
 > **Scope:** Currently only **kit / participant colors** (`PARTICIPANT_COLORS`), **formations** (`FORMATION`) and **lineup confirmation** (`LINEUP_CONFIRMED`) are returned. Other raw metadata stored against a fixture (e.g. neutral venue, kickoff side, attendance) is not yet exposed via this include.
 
 > **Entries are only present once known.** A formation is usually unavailable until the lineup is confirmed, roughly an hour before kickoff. Until then the fixture simply carries no `FORMATION` entry — treat a missing entry as "not yet known", and expect it to appear closer to kickoff. The same applies to colors. A fixture with nothing known yet returns `"metadata": []`.
+
+> **Colors before kick-off:** every fixture also carries the team's usual colors in `participants[].kit`, included automatically and known days ahead (see [Participants](participants.md)). Prefer this include's `PARTICIPANT_COLORS` once present: it is the kit worn in that match.
 
 > **`LINEUP_CONFIRMED` is the exception to that rule** — it is the one entry that is present *before* the thing it describes has happened. `value: 0` / `"confirmed": false` means the lineup is not confirmed yet and is a real answer, not a placeholder; a **missing** `LINEUP_CONFIRMED` entry means we hold no lineup information for that fixture at all. Do not read the two as the same thing.
 
