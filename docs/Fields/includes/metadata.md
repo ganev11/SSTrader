@@ -39,6 +39,7 @@ The `metadata` include attaches an array of fixture-level metadata entries to ea
 | `type_id`        | integer | The external type ID. `348` = `PARTICIPANT_COLORS`, `349` = `FORMATION`.   |
 | `developer_name` | string  | The constant-style identifier for the metadata type.                       |
 | `value`          | integer | `null` for `PARTICIPANT_COLORS` and `FORMATION`. `1` / `0` for `LINEUP_CONFIRMED`. |
+| `updated_at`     | integer | Unix seconds when this entry last changed in our data. For `LINEUP_CONFIRMED` with `value: 1` this is when we recorded the confirmation, usually within a few minutes of the confirmation itself; an entry first seen already confirmed carries the time we first stored it. |
 | `meta`           | object  | Context-specific payload. For `PARTICIPANT_COLORS`, contains `kit` and `participant`; for `FORMATION`, contains `formation`; for `LINEUP_CONFIRMED`, contains `confirmed`. See below. |
 
 ### `meta` for `PARTICIPANT_COLORS`
@@ -110,7 +111,8 @@ GET /football/fixtures/search?window=24&include=metadata
     "meta": {
       "kit": "#D6003D,#D6003D,#D6003D,#D6003D,#C40010,#0046A8,#C40010,#D6003D,#0A0A0A,#0A0A0A,#F0F0F0",
       "participant": "#C40010"
-    }
+    },
+    "updated_at": 1765544100
   },
   {
     "team_id": 102,
@@ -120,7 +122,8 @@ GET /football/fixtures/search?window=24&include=metadata
     "meta": {
       "kit": "#F0F0F0,#F0F0F0,#F0F0F0,#F0F0F0,#C40010,#0046A8,#F0F0F0,#679FEA,#C40010,#679FEA,#679FEA",
       "participant": "#F0F0F0"
-    }
+    },
+    "updated_at": 1765544100
   },
   {
     "team_id": 85,
@@ -129,7 +132,8 @@ GET /football/fixtures/search?window=24&include=metadata
     "value": null,
     "meta": {
       "formation": "3-4-2-1"
-    }
+    },
+    "updated_at": 1765544100
   },
   {
     "team_id": 102,
@@ -138,7 +142,8 @@ GET /football/fixtures/search?window=24&include=metadata
     "value": null,
     "meta": {
       "formation": "4-3-3"
-    }
+    },
+    "updated_at": 1765544100
   },
   {
     "team_id": null,
@@ -147,7 +152,8 @@ GET /football/fixtures/search?window=24&include=metadata
     "value": 1,
     "meta": {
       "confirmed": true
-    }
+    },
+    "updated_at": 1765544100
   }
 ]
 ```
