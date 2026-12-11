@@ -4202,6 +4202,46 @@ components:
           description: >-
             Indicates the venue role. `home` for the hosting team and `away` for
             the visiting team.
+        kit:
+          type: object
+          nullable: true
+          description: >
+            The team's usual colors, known before the match (null when unknown).
+            Same format as `PARTICIPANT_COLORS` in `include=metadata`. Once a
+            fixture carries its own `PARTICIPANT_COLORS` (usually around
+            kick-off), prefer those: they are the kit worn in that match.
+          properties:
+            kit:
+              type: string
+              description: Comma-separated hex colors of the team's main (home) kit.
+              example: '#F0F0F0,#C40010,#C40010,#C40010,#999999,#888888,#F0F0F0,#F0F0F0,#F0F0F0,#C40010,#F0F0F0'
+            participant:
+              type: string
+              nullable: true
+              description: The main kit's representative color.
+              example: '#C40010'
+            alt_kit:
+              type: string
+              nullable: true
+              description: >-
+                The team's most worn other kit, for when the two teams' main
+                colors clash.
+            alt_participant:
+              type: string
+              nullable: true
+              description: The other kit's representative color.
+            pattern:
+              type: string
+              nullable: true
+              enum:
+                - plain
+                - stripes
+                - hoops
+                - halves
+                - sash
+                - band
+                - quarters
+              description: Shirt pattern when known, else null.
     Score:
       type: object
       description: Detailed scoring breakdown for a specific team and match period.
