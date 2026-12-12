@@ -45,8 +45,7 @@ Use `first_dev` from your DEV back office and DEV servers. Use `first` from prod
 
 ### A separate key
 
-The DEV key is entitled to `first_dev` only, and the production key to `first` only. Calling the
-other environment's integration returns `403`:
+The DEV key is entitled to `first_dev` only. With it, any other integration returns `403`:
 
 ```
 GET /v1/integrations/first/football/catalog          with the DEV key   ->  403
