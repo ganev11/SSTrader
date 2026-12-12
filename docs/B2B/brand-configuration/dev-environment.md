@@ -1,5 +1,9 @@
 ---
 title: DEV Environment
+excerpt: >-
+  The first_dev integration for your DEV back office — a separate key, its own
+  brand configurations, DEV event and league ids, and content priced from your
+  DEV odds.
 deprecated: false
 hidden: true
 metadata:
