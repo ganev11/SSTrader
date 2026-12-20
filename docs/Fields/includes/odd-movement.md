@@ -21,8 +21,6 @@ The `movement` array is the price history of a fixture's odds: one row each time
 
 `movement` is an include of `GET /football/fixtures` (use `fixture_id=` for one or more fixtures). It is returned only when you ask for it with `include=movement`.
 
-> **History window:** on plans with a history window, `movement` is empty for fixtures that kicked off more than 30 days ago, and the fixture carries `history_limit` instead: `{ "days": 30, "includes": ["movement"] }`. An empty `movement` without `history_limit` means there is no history.
-
 ## Fields
 
 | Field | Type | Description |
