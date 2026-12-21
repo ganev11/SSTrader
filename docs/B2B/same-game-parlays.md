@@ -104,7 +104,7 @@ Content-Type: application/json
 ### A leg
 
 Legs use our own selection IDs, the same as in odds and prediction-market odds
-([market and label IDs](../docs/markets.md)):
+([market and label IDs](../docs/markets)):
 
 | Field | Type | Description |
 |-------|------|-------------|
