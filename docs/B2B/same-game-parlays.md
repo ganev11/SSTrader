@@ -208,7 +208,7 @@ Every price starts from a pre-match view of the match, which the live state then
 | `line` | Pre-match starting point |
 |---|---|
 | `market` (default) | The bookmakers' pre-match result and goal-line prices: the latest before kick-off, the closing prices once the match is under way. |
-| `own` | Our own pre-match expected goals per team ([Team Expected Metrics](../docs/team-metrics-v2.md)), without any bookmaker price. |
+| `own` | Our own pre-match expected goals per team ([Team Expected Metrics](../docs/team-expected-metrics-v2)), without any bookmaker price. |
 
 Before kick-off the `market` line reproduces the pre-match result and goal-line prices exactly, with the
 bookmaker margin removed. Correlations between the legs come from the model.
