@@ -25,10 +25,12 @@ get if the legs were independent.
 
 The prices are **fair**: no margin is added. Apply your own.
 
-The price accounts for how the legs are correlated. In the example below, *Home win* and *Over 2.5*
-are each likely on their own. Together they are less likely than the two chances multiplied, because
-at 1-0 the home side scoring again also takes the match over 2.5, while the away side scoring
-threatens the win.
+The price accounts for how the legs are correlated, and the correlation depends on the match state.
+Before kick-off *Home win* and *Over 2.5* go together: draws are mostly low-scoring, so a match with
+three goals or more is more often won by one side, and the pair is priced **above** the two chances
+multiplied. In the example below the home side leads 2-0 in the 71st minute. *Over 2.5* now needs one
+more goal, and a goal for the away side is one of the few ways the home win can still slip, so the
+pair is priced slightly **below** the two chances multiplied.
 
 > **Availability:** football only, on request. Access is granted per account (scope `football:sgp:read`).
 > Contact us to enable it.
@@ -61,9 +63,9 @@ Content-Type: application/json
 {
   "fixture_id": 1210807,
   "line": "market",
-  "priced_at": 1797884530,
+  "priced_at": 1797884530412,
   "state": {
-    "source": "feed", "half": 2, "minute": 71.54,
+    "source": "feed", "hash": "9f2c41d07ab3e815", "half": 2, "minute": 71.54,
     "score": { "home": 2, "away": 0 }, "red_cards": { "home": 0, "away": 0 },
     "live_stats": true
   },
@@ -152,7 +154,7 @@ A leg that is already decided counts as decided. For example, at 2-0 *Over 1.5* 
 |-------|------|-------------|
 | `fixture_id` | integer | As sent. |
 | `line` | string | The pricing line used. |
-| `priced_at` | integer | Unix time (seconds). |
+| `priced_at` | integer | Unix time in **milliseconds**, when the price was made. |
 | `state` | object | The match state the prices are for. See below. |
 | `combos` | array | One entry per combination, in the order sent. |
 
@@ -161,6 +163,7 @@ A leg that is already decided counts as decided. For example, at 2-0 *Over 1.5* 
 | Field | Description |
 |-------|-------------|
 | `source` | `client` = the state you sent, `feed` = our live feed, `prematch` = before kick-off. |
+| `hash` | Identifies everything the price depends on: the match state, the pricing line and its pre-match starting point. The same inputs give the same `hash`. See [Stale prices](#stale-prices). |
 | `half`, `minute` | The clock priced at. See [Clock](#clock). |
 | `score` | Goals so far `{ home, away }`. |
 | `red_cards` | Sending-offs so far `{ home, away }`. |
@@ -168,6 +171,17 @@ A leg that is already decided counts as decided. For example, at 2-0 *Over 1.5* 
 
 **Check `state` on every answer.** It tells you what the price assumes. If it is behind your own feed,
 for example missing a goal you have already seen, send your own `state`.
+
+### Stale prices
+
+Answers can arrive out of order when you send several requests for one match at once. To keep only
+the newest price:
+
+- per match, keep the answer with the highest `priced_at` and drop any that arrives with a lower one;
+- when `state.hash` changes, something the price depends on has changed (the clock, a goal, a red
+  card, the statistics or the pre-match prices). Treat every price with the previous `hash` as stale.
+
+In play the clock is part of the state, so `hash` changes on every request without your own `state`.
 
 ### A priced combination
 
@@ -215,8 +229,19 @@ bookmaker margin removed. Correlations between the legs come from the model.
 
 In play, neither line uses live odds: only the pre-match starting point and the match state.
 
-A match without the needed pre-match data is refused with `no_anchor`. Lower leagues are more often
-without our own expected goals than without market prices.
+A match without the needed pre-match data is refused with `no_anchor`.
+
+### When prices are available
+
+- **`own`:** our expected goals are published for nearly every match several days before kick-off.
+- **`market`:** available once the pre-match result and goal-line prices are out. In the top two tiers
+  of leagues almost every match gets them. In lower leagues many matches never do: price those with
+  `line: "own"`. Of the matches that do get them, about 77% have them 24 hours before kick-off, 93%
+  12 hours before and 98% 6 hours before.
+
+So count on the `market` line from **6 hours before kick-off**. Before that, or when the answer is
+`no_anchor`, use `own` or try again later. Once a match has a `market` starting point, it keeps one
+until the end.
 
 ---
 
@@ -234,6 +259,12 @@ At half-time a match is priced for the start of the 2nd half.
 
 If our feed cannot give a reliable state at that moment, for example while a goal is still being
 confirmed, the request is refused with `state_unavailable`. Send your own `state`.
+
+### Penalties and VAR
+
+The state has no flag for a penalty awarded or a VAR check in progress, and the price does not react
+to one until a goal or red card is confirmed. **Stop quoting yourself** while a penalty is pending or
+a VAR check is under way, and resume when your feed has the outcome.
 
 ### Sending your own match state
 
@@ -312,6 +343,41 @@ both `stats` and `stats_10`. Otherwise the price uses the score, cards and clock
   the same match and the same clock, events and statistics.
 - When the state changes (the clock moves, a goal is scored), the first request is a few milliseconds
   slower.
+- A pricing failure is answered at once with `503 pricing_unavailable`. It is not retried on our side.
+
+---
+
+## Service status
+
+`GET /v1/football/sgp/status` (same key and scope) tells you whether pricing works right now. It makes a
+real pricing call behind the scenes, at most every 5 seconds, so you can poll it every few seconds.
+
+```json
+{ "status": "ok", "checked_at": 1797884530412, "model_fitted_at": "2026-12-20T17:30:19Z" }
+```
+
+| Status | `status` | Meaning |
+|---|---|---|
+| 200 | `ok` | Pricing works. |
+| 503 | `unavailable` | Pricing is down. Stop quoting until this answers `ok` again. |
+
+`checked_at` is the time of the last check, in milliseconds.
+
+---
+
+## Rate limits
+
+Limits apply per **account** (all its keys together), per minute and per day. They are set for your
+account in your agreement. A request counts once, however many combinations it carries: send one
+request per match state with every combination in it.
+
+Over a limit the answer is `429` with a `Retry-After` header (seconds):
+
+```json
+{ "error": "Rate limit exceeded", "limit": "rpm", "class": "secret", "max": 600, "retry_after": 23 }
+```
+
+`limit` is `rpm` (per minute) or `daily`.
 
 ---
 
@@ -329,7 +395,8 @@ Request errors use the HTTP status and an `error` object:
 | 400 | `bad_state` | Your `state` is invalid. The message says which field. |
 | 403 | - | The account has no access to SGP. |
 | 404 | `fixture_not_found` | Unknown `fixture_id`. |
-| 409 | `match_closed` | Regular time is over, or the match will not be played (finished, extra time, postponed, cancelled ...). |
+| 409 | `match_closed` | Regular time is over, or the match will not be played (finished, extra time, postponed, cancelled ...), or kick-off was more than 5 hours ago and the match still has no final status. |
 | 409 | `no_anchor` | The match lacks the pre-match data for the requested `line`. |
 | 409 | `state_unavailable` | No reliable live state from our feed right now. Send `state`. |
-| 503 | `pricing_unavailable` | Temporary. Retry. |
+| 429 | - | Over a rate limit. See [Rate limits](#rate-limits). |
+| 503 | `pricing_unavailable` | Temporary. Retry, and check [Service status](#service-status) before quoting again. |
